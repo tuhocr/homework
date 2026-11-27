@@ -59,6 +59,8 @@ Sau đó bạn vẽ bản đồ heatmap (gợi ý bạn có thể dùng package 
 
 <https://cran.r-project.org/web/packages/plot.matrix/vignettes/plot.matrix.html>
 
+>**Fertility rate (tỷ lệ sinh sản) là số lượng đứa trẻ trung bình 1 người phụ nữ sinh ra. Ví dụ quốc gia Chad năm 2026 có fertility rate là 5.87, nghĩa là trung bình 1 phụ nữ Chad sẽ sinh 5,87 đứa trẻ.**
+
 ![](image/heatmap_2.png)
 
 ::: {.callout-tip collapse="true" title="Đáp án"}
