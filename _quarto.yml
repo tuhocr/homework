@@ -47,6 +47,7 @@ book:
       chapters:
         - bai-tap-clean-du-lieu-tfr.qmd    
         - bai-tap-ve-ban-do-tfr.qmd
+        - bai-tap-ve-heatmap.qmd
         
   sidebar:
     style: "docked"

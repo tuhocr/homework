@@ -1,0 +1,155 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, echo=FALSE, results='hide'}
+knitr::opts_chunk$set(message = FALSE,  
+                      warning = FALSE)   
+```
+
+# **Bài tập vẽ heatmap** 
+
+[**Tài liệu biên soạn trong chuyên đề R Basics**](https://www.tuhocr.com/r-basics)
+
+Trên cơ sở [bài tập gộp và làm sạch dữ liệu tỷ lệ sinh toàn cầu](https://tuhocr.github.io/homework/bai-tap-clean-du-lieu-tfr.html#cau-1), ta có file dataset từ năm 2015 đến 2026 về tỷ lệ sinh của các quốc gia trên thế giới. [total_fertility_rate_2015_2026.xlsx](https://filedn.com/lesyJpQOCafj7katNqunAxu/TUHOCR/STAT/202610_grow_K1/dataset/total_fertility_rate_2015_2026.xlsx).
+
+```{r}
+library(readxl)
+df <- read_excel("dataset/total_fertility_rate_2015_2026.xlsx")
+df <- as.data.frame(df)
+
+head(df, 20)
+```
+
+```{r}
+gsub(pattern = " per woman",
+     replacement = "",
+     df$Total_fertility_rate) -> df$Total_fertility_rate
+
+df$Total_fertility_rate <- as.numeric(df$Total_fertility_rate)
+```
+
+```{r}
+aggregate(Total_fertility_rate ~ Year,
+          data = df,
+          FUN = mean)
+```
+
+Bạn hãy xoay ngang dữ liệu để thuận tiện đưa vào heatmap.
+
+```{r}
+library(tidyr)
+library(dplyr)
+
+df |> dplyr:::arrange(Year) -> df
+# reshape tu long sang wide
+df %>% tidyr:::pivot_wider(
+  names_from = Year,
+  values_from = Total_fertility_rate
+) -> df_wide
+
+df_wide <- as.data.frame(df_wide)
+
+df_wide[1:20, ]
+```
+
+Sau đó bạn vẽ bản đồ heatmap (gợi ý bạn có thể dùng package `plot.matrix` nhé) để được hình sau về tỷ lệ sinh sản của các quốc gia trên thế giới từ năm 2015 đến 2026.
+
+<https://cran.r-project.org/web/packages/plot.matrix/vignettes/plot.matrix.html>
+
+![](image/heatmap_2.png)
+
+::: {.callout-tip collapse="true" title="Đáp án"}
+
+<style>
+div.yes123 pre { background-color:#fff2cc; font-size: 16px; }
+div.yes123 pre.r { background-color:#F1F3F5; font-size: 16px; }
+</style>
+<div class = "yes123">
+
+**Sắp xếp thứ tự các quốc gia có tỷ lệ sinh từ cao xuống thấp (theo số liệu năm 2026) và chuyển dữ liệu qua dạng ma trận để phù hợp đưa vào heatmap.**
+
+```{r}
+df_wide |> dplyr:::arrange(desc(`2026`)) -> df_wide
+
+z <- df_wide[ , -1]
+row.names(z) <- df_wide$Country
+
+z <- as.matrix(z)
+```
+
+```{r, eval=F}
+png(filename = "heatmap_2.png",
+    width = 2000,
+    height = 9000,
+    res = 300,
+    units = "px"
+)
+
+library(plot.matrix)
+
+par("cex.axis" = 0.5)
+
+par(mar = c(4, 9, 4, 4)) # bottom, left, top, right
+
+par(xpd = TRUE)
+
+par(mgp = c(0, 0.7, 0))
+
+par(lheight = 1.15)
+
+plot.matrix:::plot.matrix(z,
+                          las = 1,
+                          key = list(side = 4, font = 2),
+                          col = c(hsv(0.1, seq(0.15, 1, length.out = 8), 1), "#ff685d", "#ff4e41", "#ff3122"),
+                          na.col = "gray",
+                          main = "",
+                          axis.row = list(side = 2, font = 2, tick = FALSE),
+                          axis.col = list(side = 1, font = 2),
+                          xlab = "", ylab = "",
+                          breaks = c(0, 0.5, 1, 1.5, 1.75, 2, 3, 4, 5, 6, 7, 8),
+                          fmt.cell='%.2f',
+                          text.cell=list(col = "black", 
+                                         cex = 0.5),
+                          fmt.key = "%.2f" # số thập phân
+)
+
+title(main = "Tỷ lệ sinh sản của các quốc gia trên thế giới từ năm 2015 đến 2026\nNguồn: geofactbook.com",
+      adj = 0, # canh lề trái/giữa/phải
+      col.main = "blue",
+      cex.main = 0.9,
+      line = 2)
+
+##################### 
+par(new = TRUE)
+
+par(yaxt = "none")
+
+plot.matrix:::plot.matrix(z,
+                          las = 1,
+                          key = list(side = 4, font = 2),
+                          col = c(hsv(0.1, seq(0.15, 1, length.out = 8), 1), "#ff685d", "#ff4e41", "#ff3122"),
+                          na.col = "gray",
+                          main = "",
+                          axis.row = list(side = 2, font = 2, tick = FALSE),
+                          axis.col = list(side = 3, font = 2),
+                          xlab = "", ylab = "",
+                          fmt.cell='%.2f',
+                          text.cell=list(col = "black", 
+                                         cex = 0.5),
+                          breaks = c(0, 0.5, 1, 1.5, 1.75, 2, 3, 4, 5, 6, 7, 8),
+                          fmt.key = "%.2f" # số thập phân
+)
+
+
+
+dev.off()
+```
+
+</div>
+
+:::
+
+
